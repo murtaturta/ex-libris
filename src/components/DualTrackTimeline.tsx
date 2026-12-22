@@ -288,7 +288,7 @@ export const DualTrackTimeline: React.FC<DualTrackTimelineProps> = ({
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
 
-            <span className="px-2.5 py-0.5 text-xs font-bold text-[var(--text-ink)] min-w-[110px] text-center">
+            <span className="px-2.5 py-0.5 text-xs font-bold text-[var(--text-ink)] w-[196px] whitespace-nowrap shrink-0 text-center">
               {viewModel.periodLabel}
             </span>
 
@@ -303,18 +303,21 @@ export const DualTrackTimeline: React.FC<DualTrackTimelineProps> = ({
             </button>
           </div>
 
-          {/* Quick Jump to Latest Activity */}
-          {!isAtLatestPeriod && (
-            <button
-              type="button"
-              onClick={() => changePeriod(viewModel.latestAnchorDate)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-ledger)] hover:border-[var(--accent-gold)] text-[11px] font-semibold text-[var(--text-ink)] cursor-pointer transition-colors shadow-2xs"
-              title={`Jump to latest activity (${viewModel.latestAnchorDate})`}
-            >
-              <RotateCcw className="w-3 h-3 text-[var(--accent-gold)]" />
-              <span>Latest</span>
-            </button>
-          )}
+          {/* Quick Jump to Latest Activity (fixed slot so bar never shifts) */}
+          <button
+            type="button"
+            disabled={isAtLatestPeriod}
+            onClick={() => !isAtLatestPeriod && changePeriod(viewModel.latestAnchorDate)}
+            className={`inline-flex items-center justify-center gap-1 w-[74px] px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-ledger)] text-[11px] font-semibold transition-colors shadow-2xs shrink-0 ${
+              isAtLatestPeriod
+                ? 'text-[var(--text-muted)]/40 opacity-50 cursor-default'
+                : 'text-[var(--text-ink)] hover:border-[var(--accent-gold)] cursor-pointer'
+            }`}
+            title={`Jump to latest activity (${viewModel.latestAnchorDate})`}
+          >
+            <RotateCcw className="w-3 h-3 text-[var(--accent-gold)]" />
+            <span>Latest</span>
+          </button>
         </div>
       </div>
 

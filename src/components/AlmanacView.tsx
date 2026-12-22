@@ -51,30 +51,30 @@ function formatDelta(val: number | null | undefined, suffix = ''): { text: strin
 }
 
 function getSpinePalette(book: AlmanacSpineBook): { bg: string; border: string; text: string } {
-  if (book.myRating === 5) {
-    return { bg: '#9E3B24', border: '#7B2C19', text: '#FAF8F2' }; // Archival Terracotta
+  const r = book.myRating;
+  if (r === null || r === undefined || r <= 0) {
+    return { bg: '#D6CEBC', border: '#B7AD96', text: '#1C1B18' }; // Unrated Parchment
   }
-  if (book.myRating === 4) {
-    return { bg: '#2F4858', border: '#1E303B', text: '#FAF8F2' }; // Deep Slate Ink
+  if (r >= 4.5) {
+    return { bg: '#9E3B24', border: '#7B2C19', text: '#FAF8F2' }; // Archival Terracotta (4.5–5★)
   }
-  if (book.myRating === 3) {
-    return { bg: '#5C6658', border: '#41493E', text: '#FAF8F2' }; // Muted Sage
+  if (r >= 3.5) {
+    return { bg: '#2F4858', border: '#1E303B', text: '#FAF8F2' }; // Deep Slate Ink (3.5–4.4★)
   }
-  if (book.myRating !== null && book.myRating <= 2) {
-    return { bg: '#6E665C', border: '#4F4942', text: '#F3EFE4' }; // Weathered Umber
+  if (r >= 2.5) {
+    return { bg: '#5C6658', border: '#41493E', text: '#FAF8F2' }; // Muted Sage (2.5–3.4★)
   }
-  return { bg: '#D6CEBC', border: '#B7AD96', text: '#1C1B18' }; // Unrated Parchment
+  return { bg: '#6E665C', border: '#4F4942', text: '#F3EFE4' }; // Weathered Umber (≤2.4★)
 }
 
 function getSpineWidth(pages: number): number {
   if (!pages || pages <= 0) return 30;
-  return Math.max(24, Math.min(64, Math.round(18 + pages / 18)));
+  return Math.max(26, Math.min(64, Math.round(18 + pages / 18)));
 }
 
-function getSpineHeight(pages: number): number {
-  if (!pages || pages <= 0) return 168;
-  return Math.max(146, Math.min(204, Math.round(142 + Math.min(pages, 1100) / 18)));
-}
+const UNIFORM_SPINE_HEIGHT = 188;
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export const AlmanacView: React.FC<AlmanacViewProps> = ({
   bundle,
@@ -105,6 +105,27 @@ export const AlmanacView: React.FC<AlmanacViewProps> = ({
     () => computeAnnualAlmanac(selectedYear, bundle, userState, enrichmentCache),
     [selectedYear, bundle, userState, enrichmentCache]
   );
+
+  const booksByMonth = useMemo(() => {
+    const groups = new Map<number, AlmanacSpineBook[]>();
+    for (const book of almanac.booksRead) {
+      const m = book.month ?? 0;
+      const list = groups.get(m) || [];
+      list.push(book);
+      groups.set(m, list);
+    }
+    return Array.from(groups.entries())
+      .sort(([a], [b]) => {
+        if (a === 0) return 1;
+        if (b === 0) return -1;
+        return a - b;
+      })
+      .map(([month, books]) => ({
+        month,
+        label: month >= 1 && month <= 12 ? SHORT_MONTHS[month - 1] : 'Undated',
+        books,
+      }));
+  }, [almanac.booksRead]);
 
   const maxMonthlyPages = useMemo(
     () => Math.max(1, ...almanac.monthly.map((m) => m.pagesRead)),
@@ -268,68 +289,87 @@ export const AlmanacView: React.FC<AlmanacViewProps> = ({
             </div>
             <div className="flex items-center gap-3 text-[10px] font-mono-tabular text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#9E3B24' }} /> 5★
+                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#9E3B24' }} /> 4.5–5★
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#2F4858' }} /> 4★
+                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#2F4858' }} /> 3.5–4.4★
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#5C6658' }} /> 3★
+                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#5C6658' }} /> 2.5–3.4★
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#6E665C' }} /> ≤2★
+                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#6E665C' }} /> ≤2.4★
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-xs border border-[#B7AD96]" style={{ background: '#D6CEBC' }} /> Unrated
               </span>
             </div>
           </div>
 
           <div className="p-5 sm:p-6 rounded-xl bg-[var(--bg-card)] border border-[var(--border-ledger)] shadow-xs space-y-4">
             <div className="overflow-x-auto pb-2">
-              <div className="flex items-end gap-1.5 min-h-[214px] px-1 border-b-4 border-[var(--text-ink)]/20 pb-0.5 w-max min-w-full">
-                {almanac.booksRead.map((book) => {
-                  const palette = getSpinePalette(book);
-                  const w = getSpineWidth(book.pageCount);
-                  const h = getSpineHeight(book.pageCount);
-                  const isHovered = hoveredSpine?.id === book.id;
-                  return (
-                    <button
-                      key={book.id}
-                      type="button"
-                      onMouseEnter={() => setHoveredSpine(book)}
-                      onMouseLeave={() => setHoveredSpine(null)}
-                      onFocus={() => setHoveredSpine(book)}
-                      onClick={() => onSelectBookById(book.id, book.title)}
-                      style={{
-                        width: `${w}px`,
-                        height: `${h}px`,
-                        backgroundColor: palette.bg,
-                        borderColor: palette.border,
-                        color: palette.text,
-                      }}
-                      className={`group relative shrink-0 rounded-t-xs border-x border-t flex flex-col items-center justify-between py-2.5 px-0.5 transition-all duration-150 cursor-pointer shadow-xs ${
-                        isHovered ? '-translate-y-2 shadow-md ring-2 ring-[var(--accent-gold)]/70' : 'hover:-translate-y-1.5'
-                      }`}
-                      title={`${book.title} — ${book.author} (${book.pageCount || '?'} pp)`}
-                    >
-                      <span className="text-[8px] font-mono-tabular opacity-75 leading-none">
-                        {book.editionLanguage}
-                      </span>
-                      <span
-                        className="font-serif-editorial text-[10px] font-semibold leading-tight tracking-wide truncate max-h-[118px]"
-                        style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
-                      >
-                        {book.title}
-                      </span>
-                      <span className="text-[8px] font-mono-tabular opacity-80 leading-none">
-                        {book.myRating ? `${book.myRating}★` : '—'}
-                      </span>
-                    </button>
-                  );
-                })}
+              <div className="flex items-end gap-4 min-h-[224px] px-1 w-max min-w-full">
+                {booksByMonth.map((group, groupIdx) => (
+                  <div
+                    key={group.month}
+                    className={`flex flex-col shrink-0 ${
+                      groupIdx > 0 ? 'pl-4 border-l border-[var(--border-ledger)]/70' : ''
+                    }`}
+                  >
+                    <div className="flex items-end gap-1.5 border-b-4 border-[var(--text-ink)]/20 pb-0.5">
+                      {group.books.map((book) => {
+                        const palette = getSpinePalette(book);
+                        const w = getSpineWidth(book.pageCount);
+                        const isHovered = hoveredSpine?.id === book.id;
+                        return (
+                          <button
+                            key={book.id}
+                            type="button"
+                            onMouseEnter={() => setHoveredSpine(book)}
+                            onMouseLeave={() => setHoveredSpine(null)}
+                            onFocus={() => setHoveredSpine(book)}
+                            onClick={() => onSelectBookById(book.id, book.title)}
+                            style={{
+                              width: `${w}px`,
+                              height: `${UNIFORM_SPINE_HEIGHT}px`,
+                              backgroundColor: palette.bg,
+                              borderColor: palette.border,
+                              color: palette.text,
+                            }}
+                            className={`group relative shrink-0 rounded-t-xs border-x border-t flex flex-col items-center justify-between py-2.5 px-0.5 transition-all duration-150 cursor-pointer shadow-xs ${
+                              isHovered
+                                ? '-translate-y-2 shadow-md ring-2 ring-[var(--accent-gold)]/70'
+                                : 'hover:-translate-y-1.5'
+                            }`}
+                            title={`${book.title} — ${book.author} (${book.pageCount || '?'} pp)`}
+                          >
+                            <span className="text-[8px] font-mono-tabular opacity-75 leading-none">
+                              {book.editionLanguage}
+                            </span>
+                            <span
+                              className="font-serif-editorial text-[10px] font-semibold leading-tight tracking-wide truncate max-h-[126px]"
+                              style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
+                            >
+                              {book.title}
+                            </span>
+                            <span className="text-[8px] font-mono-tabular opacity-80 leading-none">
+                              {book.myRating ? `${book.myRating}★` : '—'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="pt-1.5 text-center text-[10px] font-mono-tabular uppercase tracking-wider text-[var(--text-muted)]">
+                      {group.label}
+                      {group.books.length > 1 ? ` · ${group.books.length}` : ''}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* Live Spine Inspector Bar */}
-            <div className="min-h-[28px] flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular text-[var(--text-muted)]">
+            {/* Live Spine Inspector Bar (fixed height so hover never shifts layout) */}
+            <div className="h-[28px] overflow-hidden flex items-center justify-between gap-3 text-xs font-mono-tabular text-[var(--text-muted)]">
               {hoveredSpine ? (
                 <>
                   <div className="flex items-center gap-2 min-w-0">
