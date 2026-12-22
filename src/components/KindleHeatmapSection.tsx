@@ -553,14 +553,14 @@ export const KindleHeatmapSection: React.FC<KindleHeatmapSectionProps> = ({
       {(heatmapMode === 'reading' || heatmapMode === 'correlation') &&
         metrics.topAnnotatedBooks.length > 0 && (
           <div className="p-5 sm:p-6 rounded-xl bg-[var(--bg-card)] border border-[var(--border-ledger)] shadow-2xs space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border-ledger)]">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[var(--accent-gold)]" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3 pb-2 border-b border-[var(--border-ledger)]">
+              <div className="flex items-center gap-2 min-w-0">
+                <Sparkles className="w-4 h-4 text-[var(--accent-gold)] shrink-0" />
                 <h3 className="font-serif-editorial text-base sm:text-lg font-bold text-[var(--text-ink)]">
                   Most Heavily Annotated Works ({metrics.topAnnotatedBooks.length})
                 </h3>
               </div>
-              <span className="text-xs font-mono-tabular text-[var(--text-muted)]">
+              <span className="text-xs font-mono-tabular text-[var(--text-muted)] sm:text-right">
                 Ranked by total captured Kindle passages
               </span>
             </div>

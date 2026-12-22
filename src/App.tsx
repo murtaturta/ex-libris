@@ -797,10 +797,10 @@ export const App: React.FC = () => {
             <span>Reading Archive &amp; Literary Observatory</span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <span>{bundle.books.length} Cataloged Works</span>
-            <span>·</span>
-            <span>
+            <span className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">
               Press{' '}
               <kbd className="px-1 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-ledger)] text-[10px]">
                 1
@@ -811,8 +811,8 @@ export const App: React.FC = () => {
               </kbd>{' '}
               to Navigate
             </span>
-            <span>·</span>
-            <span>
+            <span className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">
               <kbd className="px-1 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-ledger)] text-[10px]">
                 ⌘K
               </kbd>{' '}

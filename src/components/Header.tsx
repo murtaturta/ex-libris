@@ -166,15 +166,15 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* 2. Navigation Rooms Tier: Centered Below Logo with Generous Room to Breathe */}
       <div className="border-t border-[var(--border-ledger)]/70 bg-[var(--bg-surface)]/80 px-2 sm:px-4 py-1">
-        {/* Desktop & Tablet: Centered 5 Numbered Navigation Rooms */}
-        <nav className="hidden md:flex items-center justify-center space-x-1 sm:space-x-2 md:space-x-3 overflow-x-auto max-w-7xl mx-auto" aria-label="Desktop Navigation Rooms">
+        {/* Desktop & Tablet: Centered 7 Numbered Navigation Rooms */}
+        <nav className="hidden md:flex items-center justify-center gap-0.5 lg:gap-1.5 xl:gap-2 overflow-x-auto max-w-7xl mx-auto" aria-label="Desktop Navigation Rooms">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`group relative flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                className={`group relative flex items-center gap-1 lg:gap-1.5 px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'text-[var(--text-ink)] bg-[var(--bg-card)] shadow-xs font-semibold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-card)]/50'
@@ -193,7 +193,8 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className={isActive ? 'text-[var(--accent-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text-ink)]'}>
                     {tab.icon}
                   </span>
-                  <span>{tab.label.replace(/^\d+\s*\/\s*/, '')}</span>
+                  <span className="hidden xl:inline">{tab.label.replace(/^\d+\s*\/\s*/, '')}</span>
+                  <span className="xl:hidden">{tab.shortLabel}</span>
                 </span>
 
                 {/* Active Ledger Underline Bar */}
@@ -213,7 +214,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`group relative shrink-0 min-w-[68px] flex-1 flex flex-col items-center justify-center py-1 px-1.5 rounded-md min-h-[40px] transition-all cursor-pointer ${
+                className={`group relative shrink-0 min-w-[78px] flex-1 flex flex-col items-center justify-center py-1 px-2 rounded-md min-h-[40px] transition-all cursor-pointer ${
                   isActive
                     ? 'text-[var(--text-ink)] bg-[var(--bg-card)] shadow-xs font-semibold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-card)]/40'
@@ -232,7 +233,7 @@ export const Header: React.FC<HeaderProps> = ({
                     {tab.num}
                   </span>
                 </div>
-                <span className="text-[10px] sm:text-[11px] font-medium tracking-tight truncate max-w-full mt-0.5">
+                <span className="text-[10px] sm:text-[11px] font-medium tracking-tight whitespace-nowrap mt-0.5">
                   {tab.shortLabel}
                 </span>
 

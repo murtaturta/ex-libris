@@ -53,7 +53,7 @@ function formatDelta(val: number | null | undefined, suffix = ''): { text: strin
 function getSpinePalette(book: AlmanacSpineBook): { bg: string; border: string; text: string } {
   const r = book.myRating;
   if (r === null || r === undefined || r <= 0) {
-    return { bg: '#D6CEBC', border: '#B7AD96', text: '#1C1B18' }; // Unrated Parchment
+    return { bg: '#D6CEBC', border: '#9E937C', text: '#1C1B18' }; // Unrated Parchment
   }
   if (r >= 4.5) {
     return { bg: '#9E3B24', border: '#7B2C19', text: '#FAF8F2' }; // Archival Terracotta (4.5–5★)
@@ -64,7 +64,7 @@ function getSpinePalette(book: AlmanacSpineBook): { bg: string; border: string; 
   if (r >= 2.5) {
     return { bg: '#5C6658', border: '#41493E', text: '#FAF8F2' }; // Muted Sage (2.5–3.4★)
   }
-  return { bg: '#6E665C', border: '#4F4942', text: '#F3EFE4' }; // Weathered Umber (≤2.4★)
+  return { bg: '#847467', border: '#61554B', text: '#FAF8F2' }; // Warm Umber (≤2.4★, readable in dark mode)
 }
 
 function getSpineWidth(pages: number): number {
@@ -298,10 +298,10 @@ export const AlmanacView: React.FC<AlmanacViewProps> = ({
                 <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#5C6658' }} /> 2.5–3.4★
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#6E665C' }} /> ≤2.4★
+                <span className="w-2.5 h-2.5 rounded-xs" style={{ background: '#847467' }} /> ≤2.4★
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-xs border border-[#B7AD96]" style={{ background: '#D6CEBC' }} /> Unrated
+                <span className="w-2.5 h-2.5 rounded-xs border border-[#9E937C]" style={{ background: '#D6CEBC' }} /> Unrated
               </span>
             </div>
           </div>
@@ -368,19 +368,19 @@ export const AlmanacView: React.FC<AlmanacViewProps> = ({
               </div>
             </div>
 
-            {/* Live Spine Inspector Bar (fixed height so hover never shifts layout) */}
-            <div className="h-[28px] overflow-hidden flex items-center justify-between gap-3 text-xs font-mono-tabular text-[var(--text-muted)]">
+            {/* Live Spine Inspector Bar (fixed height on both mobile & desktop so hover never shifts layout) */}
+            <div className="h-[28px] overflow-hidden flex items-center justify-between gap-2 text-xs font-mono-tabular text-[var(--text-muted)] whitespace-nowrap">
               {hoveredSpine ? (
                 <>
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0 truncate">
                     <span className="font-serif-editorial font-bold text-sm text-[var(--text-ink)] truncate">
                       {hoveredSpine.title}
                     </span>
-                    <span className="truncate">by {hoveredSpine.author}</span>
+                    <span className="hidden sm:inline truncate">by {hoveredSpine.author}</span>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span>{hoveredSpine.dateRead || '—'}</span>
-                    <span>·</span>
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <span className="hidden sm:inline">{hoveredSpine.dateRead || '—'}</span>
+                    <span className="hidden sm:inline">·</span>
                     <span>{hoveredSpine.pageCount > 0 ? `${hoveredSpine.pageCount} pp` : '— pp'}</span>
                     <span>·</span>
                     <span className="text-[var(--accent-gold)] font-bold">
@@ -389,9 +389,9 @@ export const AlmanacView: React.FC<AlmanacViewProps> = ({
                   </div>
                 </>
               ) : (
-                <span>
-                  Hover any spine to inspect · {almanac.booksRead.length} volumes stacked totaling{' '}
-                  <strong className="text-[var(--text-ink)]">{almanac.pagesRead.toLocaleString()}</strong> pages
+                <span className="truncate">
+                  Tap/hover spine · {almanac.booksRead.length} vols ·{' '}
+                  <strong className="text-[var(--text-ink)]">{almanac.pagesRead.toLocaleString()}</strong> pp
                 </span>
               )}
             </div>

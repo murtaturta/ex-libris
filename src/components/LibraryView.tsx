@@ -860,7 +860,11 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                               : 'bg-[var(--accent-gold)]/10 text-[var(--accent-gold)]'
                           }`}
                         >
-                          {book.exclusiveShelf === 'currently-reading' ? 'On Desk' : book.exclusiveShelf}
+                          {book.exclusiveShelf === 'currently-reading'
+                            ? 'On Desk'
+                            : book.exclusiveShelf === 'did-not-finish'
+                            ? 'DNF'
+                            : book.exclusiveShelf}
                         </span>
 
                         {isOnHold && (
@@ -1447,7 +1451,11 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                                 : 'bg-[var(--accent-gold)]/10 text-[var(--accent-gold)]'
                             }`}
                           >
-                            {book.exclusiveShelf === 'currently-reading' ? 'On Desk' : book.exclusiveShelf}
+                            {book.exclusiveShelf === 'currently-reading'
+                            ? 'On Desk'
+                            : book.exclusiveShelf === 'did-not-finish'
+                            ? 'DNF'
+                            : book.exclusiveShelf}
                           </span>
                           {isOnHold && (
                             <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">

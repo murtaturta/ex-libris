@@ -423,21 +423,27 @@ export const DualTrackTimeline: React.FC<DualTrackTimelineProps> = ({
           </div>
         </div>
 
-        {/* Dual-Track Horizontal Visualization */}
-        {!hasPeriodActivity && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-[var(--bg-surface)] border border-dashed border-[var(--border-ledger)] text-xs font-mono-tabular text-[var(--text-muted)]">
-            <span>
-              No reading milestones or Scriptor logs recorded for {viewModel.periodLabel}.
-            </span>
-            <button
-              type="button"
-              onClick={() => changePeriod(viewModel.latestAnchorDate)}
-              className="text-[var(--accent-primary)] hover:underline font-semibold cursor-pointer"
-            >
-              Jump to latest activity ({viewModel.latestAnchorDate}) →
-            </button>
-          </div>
-        )}
+        {/* Dual-Track Horizontal Visualization (reserved status slot prevents vertical jump) */}
+        <div
+          className={`min-h-[38px] flex flex-col sm:flex-row items-center justify-between gap-2 px-3.5 py-2 rounded-lg text-xs font-mono-tabular transition-opacity ${
+            !hasPeriodActivity
+              ? 'bg-[var(--bg-surface)] border border-dashed border-[var(--border-ledger)] text-[var(--text-muted)] opacity-100'
+              : 'border border-transparent text-transparent pointer-events-none select-none opacity-0'
+          }`}
+          aria-hidden={hasPeriodActivity}
+        >
+          <span className="truncate">
+            No reading milestones or Scriptor logs recorded for {viewModel.periodLabel}.
+          </span>
+          <button
+            type="button"
+            tabIndex={hasPeriodActivity ? -1 : 0}
+            onClick={() => !hasPeriodActivity && changePeriod(viewModel.latestAnchorDate)}
+            className="text-[var(--accent-primary)] hover:underline font-semibold cursor-pointer shrink-0"
+          >
+            Jump to latest activity ({viewModel.latestAnchorDate}) →
+          </button>
+        </div>
 
         <div className="overflow-x-auto pb-1">
           <div
@@ -812,7 +818,7 @@ export const DualTrackTimeline: React.FC<DualTrackTimelineProps> = ({
                         {hasFinished && (
                           <div
                             className="mb-1 flex flex-col items-center"
-                            aria-label={`${bucket.finishedBooks.length} book finished`}
+                            aria-label={`${bucket.finishedBooks.length} ${bucket.finishedBooks.length === 1 ? 'book' : 'books'} finished`}
                           >
                             <span
                               className={`inline-flex items-center justify-center rounded-full border border-[var(--bg-card)] shadow-2xs ${

@@ -72,7 +72,8 @@ export const ObservatoryView: React.FC<ObservatoryViewProps> = ({
 
     for (const b of books) {
       if (b.myRating && b.myRating >= 1 && b.myRating <= 5) {
-        dist[b.myRating] = (dist[b.myRating] || 0) + 1;
+        const bucket = Math.floor(b.myRating);
+        dist[bucket] = (dist[bucket] || 0) + 1;
         totalRated++;
         sumRating += b.myRating;
       }
@@ -340,7 +341,7 @@ export const ObservatoryView: React.FC<ObservatoryViewProps> = ({
                 </div>
                 <div className="text-2xl font-bold font-serif-editorial text-[var(--accent-gold)] flex items-center gap-1">
                   <Star className="w-5 h-5 fill-[var(--accent-gold)]" />
-                  {activeReview.averageRating ? `${activeReview.averageRating}★` : '—'}
+                  {activeReview.averageRating ? `${activeReview.averageRating}` : '—'}
                 </div>
                 <div className="text-[11px] font-mono-tabular text-[var(--text-muted)]">
                   {activeReview.canon5StarBooks.length} titles in 5★ canon
@@ -967,10 +968,10 @@ export const ObservatoryView: React.FC<ObservatoryViewProps> = ({
             </div>
 
             {/* Translator Loyalty & Conduits */}
-            <div className="p-5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-ledger)] shadow-2xs">
-              <div className="flex items-center justify-between mb-3">
+            <div className="p-5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-ledger)] shadow-2xs min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
                 <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent-gold)] font-bold flex items-center gap-1.5">
-                  <Languages className="w-3.5 h-3.5" />
+                  <Languages className="w-3.5 h-3.5 shrink-0" />
                   <span>Translator Loyalty &amp; Conduits</span>
                 </div>
                 <span className="text-[11px] text-[var(--text-muted)] italic">
@@ -988,7 +989,7 @@ export const ObservatoryView: React.FC<ObservatoryViewProps> = ({
                       key={idx}
                       className="p-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-ledger)] text-xs space-y-1.5"
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <a
                             href={getGoodreadsAuthorUrl(trans.translator)}
@@ -1275,8 +1276,8 @@ export const ObservatoryView: React.FC<ObservatoryViewProps> = ({
           </span>
         </div>
 
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-ledger)] shadow-2xs overflow-hidden">
-          <table className="w-full text-left text-xs font-sans-ui">
+        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-ledger)] shadow-2xs overflow-x-auto">
+          <table className="w-full min-w-[540px] text-left text-xs font-sans-ui">
             <thead className="bg-[var(--bg-surface)] border-b border-[var(--border-ledger)] uppercase tracking-wider text-[11px] font-mono-tabular text-[var(--text-muted)]">
               <tr>
                 <th className="py-3 px-4">Rank</th>

@@ -393,7 +393,7 @@ function computeSingleYearCore(
     }
 
     if (book.myRating && book.myRating >= 1 && book.myRating <= 5) {
-      const r = Math.round(book.myRating);
+      const r = Math.floor(book.myRating);
       ratingDistribution[r] = (ratingDistribution[r] || 0) + 1;
       ratingSum += book.myRating;
       ratedCount++;
