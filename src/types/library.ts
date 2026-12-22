@@ -68,7 +68,7 @@ export interface KindleClipping {
   attachedNote?: string | null;
   chapter?: string | null;
   highlightColor?: 'yellow' | 'pink' | 'blue' | 'orange' | string | null;
-  sourceFormat?: 'clippings-txt' | 'notebook-html' | 'ksdk-sync';
+  sourceFormat?: 'clippings-txt' | 'notebook-html' | 'ksdk-sync' | 'play-books';
 }
 
 export type ExternalDiscoveryEngine =

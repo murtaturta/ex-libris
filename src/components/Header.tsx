@@ -10,12 +10,13 @@ import {
   Coffee,
   Feather,
   Target,
+  Calendar,
 } from 'lucide-react';
 import { ArchiveMenu } from './ArchiveMenu';
 import type { Book, EnrichmentCacheMap, FilmEnrichmentCacheMap, UserLocalState } from '../types/library';
 import { DEFAULT_USER_STATE } from '../lib/storage/localStateClient';
 
-export type TabId = 'study' | 'library' | 'oracle' | 'observatory' | 'scriptorium' | 'targets';
+export type TabId = 'study' | 'library' | 'oracle' | 'observatory' | 'scriptorium' | 'targets' | 'almanac';
 
 export interface HeaderProps {
   activeTab: TabId;
@@ -69,6 +70,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'observatory', num: '04', label: 'The Observatory', shortLabel: 'Observatory', icon: <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> },
     { id: 'scriptorium', num: '05', label: 'The Scriptorium', shortLabel: 'Scriptorium', icon: <Feather className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> },
     { id: 'targets', num: '06', label: 'Yearly Targets', shortLabel: 'Targets', icon: <Target className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> },
+    { id: 'almanac', num: '07', label: 'The Almanac', shortLabel: 'Almanac', icon: <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> },
   ];
 
   return (
@@ -203,15 +205,15 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </nav>
 
-        {/* Mobile: 5-Column Navigation Grid */}
-        <nav className="md:hidden grid grid-cols-5 gap-0.5 sm:gap-1 w-full" aria-label="Mobile Navigation Rooms">
+        {/* Mobile: Scrollable Navigation Strip */}
+        <nav className="md:hidden flex items-center gap-1 w-full overflow-x-auto pb-0.5" aria-label="Mobile Navigation Rooms">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`group relative flex flex-col items-center justify-center py-1 px-0.5 rounded-md min-h-[40px] transition-all cursor-pointer ${
+                className={`group relative shrink-0 min-w-[68px] flex-1 flex flex-col items-center justify-center py-1 px-1.5 rounded-md min-h-[40px] transition-all cursor-pointer ${
                   isActive
                     ? 'text-[var(--text-ink)] bg-[var(--bg-card)] shadow-xs font-semibold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-card)]/40'

@@ -33,6 +33,7 @@ import { OracleView } from './components/OracleView';
 import { ObservatoryView } from './components/ObservatoryView';
 import { ScriptoriumView } from './components/ScriptoriumView';
 import { TargetsView } from './components/TargetsView';
+import { AlmanacView } from './components/AlmanacView';
 import { BookDossierDrawer } from './components/BookDossierDrawer';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { ImportModal } from './components/ImportModal';
@@ -243,6 +244,7 @@ export const App: React.FC = () => {
         if (e.key === '4') setActiveTab('observatory');
         if (e.key === '5') setActiveTab('scriptorium');
         if (e.key === '6') setActiveTab('targets');
+        if (e.key === '7') setActiveTab('almanac');
       }
     };
 
@@ -772,6 +774,16 @@ export const App: React.FC = () => {
             onUpdateGoals={handleUpdateGoals}
           />
         )}
+
+        {activeTab === 'almanac' && (
+          <AlmanacView
+            bundle={bundle}
+            userState={userState}
+            enrichmentCache={enrichmentCache}
+            onSelectBook={handleSelectBook}
+            onSelectBookById={handleSelectBookById}
+          />
+        )}
       </main>
 
       {/* 3. Scholarly Ledger Footer */}
@@ -795,7 +807,7 @@ export const App: React.FC = () => {
               </kbd>
               –
               <kbd className="px-1 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-ledger)] text-[10px]">
-                5
+                7
               </kbd>{' '}
               to Navigate
             </span>

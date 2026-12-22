@@ -66,7 +66,8 @@ export function parseKindleSyncJson(
       sourceFormat:
         item.sourceFormat === 'ksdk-sync' ||
         item.sourceFormat === 'notebook-html' ||
-        item.sourceFormat === 'clippings-txt'
+        item.sourceFormat === 'clippings-txt' ||
+        item.sourceFormat === 'play-books'
           ? item.sourceFormat
           : 'ksdk-sync',
     };

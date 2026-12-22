@@ -832,19 +832,35 @@ def main():
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     kindle_telemetry = extract_kindle_telemetry(books, now_iso)
 
+    sync_out = DATA_DIR / "kindle_sync.json"
+    # Preserve non-Kindle backfills (e.g. Google Play Books `gpb_*`) already stored in kindle_sync.json
+    preserved_sync_clips = []
+    if sync_out.exists():
+        try:
+            old_sync = json.loads(sync_out.read_text(encoding="utf-8"))
+            preserved_sync_clips = [
+                c for c in old_sync.get("clippings", [])
+                if not str(c.get("id", "")).startswith(("clip_", "ksdk_"))
+            ]
+        except Exception:
+            preserved_sync_clips = []
+
+    all_sync_clips = combined + preserved_sync_clips
+    play_books_count = sum(1 for c in preserved_sync_clips if c.get("sourceFormat") == "play-books")
+
     sync_payload = {
         "format": "ex-libris-kindle-sync-v1",
         "syncedAt": now_iso,
         "connected": connected,
         "counts": {
-            "total": len(combined),
+            "total": len(all_sync_clips),
             "clippingsTxt": len(txt_clips),
             "ksdkSync": len(ksdk_clips),
+            "playBooks": play_books_count,
         },
         "kindleTelemetry": kindle_telemetry,
-        "clippings": combined,
+        "clippings": all_sync_clips,
     }
-    sync_out = DATA_DIR / "kindle_sync.json"
     sync_out.write_text(json.dumps(sync_payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # Non-destructive merge into data/user_state.json
@@ -855,8 +871,10 @@ def main():
         "bookOverrides": {},
         "kindleClippings": [],
     }
-    # Preserve any manual non-Kindle clippings that don't start with clip_ / ksdk_
-    custom_clips = [c for c in ustate.get("kindleClippings", []) if not str(c.get("id", "")).startswith(("clip_", "ksdk_"))]
+    # Preserve any manual/Play Books non-Kindle clippings that don't start with clip_ / ksdk_
+    existing_custom = [c for c in ustate.get("kindleClippings", []) if not str(c.get("id", "")).startswith(("clip_", "ksdk_"))]
+    seen_custom_ids = {c.get("id") for c in existing_custom}
+    custom_clips = existing_custom + [c for c in preserved_sync_clips if c.get("id") not in seen_custom_ids]
     ustate["kindleClippings"] = combined + custom_clips
     ustate["kindleTelemetry"] = kindle_telemetry
     lpr_updates = advance_currently_reading_pages(books, ustate)
