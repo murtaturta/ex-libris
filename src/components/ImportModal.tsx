@@ -53,6 +53,7 @@ import {
   Check,
   FileDown,
   FolderArchive,
+  FolderOpen,
   ArrowRight,
   Usb,
 } from 'lucide-react';
@@ -348,6 +349,84 @@ export const ImportModal: React.FC<ImportModalProps> = ({
     }
   };
 
+  // Browser-only File System Access API picker (works on GitHub Pages in Chrome/Edge, no Python server)
+  const handlePickKindleFolder = async () => {
+    if (isSyncingKindle) return;
+    const picker = (window as unknown as {
+      showDirectoryPicker?: (opts?: { mode?: 'read' }) => Promise<FileSystemDirectoryHandle>;
+    }).showDirectoryPicker;
+
+    if (!picker) {
+      setStatus('error');
+      setStatusMessage(
+        'Your browser does not support folder picking. Please drag and drop documents/My Clippings.txt directly below.'
+      );
+      return;
+    }
+
+    setIsSyncingKindle(true);
+    setLibraryDiffReport(null);
+    setClippingsDiffReport(null);
+    setStatus('processing');
+    setStatusMessage('Select your mounted Kindle drive (or its documents/ folder)...');
+
+    try {
+      const dirHandle = await picker({ mode: 'read' });
+
+      // Support picking either the Kindle root drive (has documents/My Clippings.txt) or documents/ directly
+      let clippingsHandle: FileSystemFileHandle | null = null;
+      let resolvedPath = 'My Clippings.txt';
+      try {
+        clippingsHandle = await dirHandle.getFileHandle('My Clippings.txt');
+      } catch {
+        try {
+          const docsDir = await dirHandle.getDirectoryHandle('documents');
+          clippingsHandle = await docsDir.getFileHandle('My Clippings.txt');
+          resolvedPath = 'documents/My Clippings.txt';
+        } catch {
+          clippingsHandle = null;
+        }
+      }
+
+      if (!clippingsHandle) {
+        throw new Error(
+          'Could not find My Clippings.txt in the selected folder or its documents/ subfolder. Make sure you picked your Kindle drive.'
+        );
+      }
+
+      const file = await clippingsHandle.getFile();
+      const text = await file.text();
+      const clippings = parseKindleClippings(text, currentBundle.books);
+      if (clippings.length === 0) {
+        throw new Error(
+          `Found ${resolvedPath}, but no valid highlights or notes could be extracted.`
+        );
+      }
+
+      const diff = computeClippingsImportDiff(userState?.kindleClippings || [], clippings);
+      setClippingsDiffReport(diff);
+      setImportedKindleCount(clippings.length);
+      onClippingsImported?.(clippings);
+      setStatus('success');
+      setStatusMessage(
+        `Read ${clippings.length} Kindle highlights directly from ${resolvedPath} (${diff.newClippingsCount} new, ${diff.duplicateSkippedCount} duplicates skipped).`
+      );
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        setStatus('idle');
+        setStatusMessage('');
+        return;
+      }
+      console.error('Kindle folder picker error:', err);
+      setStatus('error');
+      setStatusMessage(
+        err?.message || 'Could not read My Clippings.txt from the selected folder.'
+      );
+    } finally {
+      setIsSyncingKindle(false);
+    }
+  };
+
   // B-02: Fetch public Goodreads profile by URL or ID
   const handleFetchPublicProfile = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -565,36 +644,48 @@ export const ImportModal: React.FC<ImportModalProps> = ({
 
               {/* SECTION 1.5: One-Click USB Kindle MTP + KFX Sync */}
               <section className="p-4 sm:p-5 rounded-xl bg-[var(--bg-card)] border border-[var(--accent-gold)]/40 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
+                <div className="space-y-1 flex-1">
                   <div className="flex items-center gap-2">
                     <Usb className="w-4 h-4 text-[var(--accent-gold)] shrink-0" />
                     <h3 className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--text-ink)] font-bold">
-                      Sync Connected Kindle (USB · Clippings + KFX)
+                      Connect Kindle (Browser Folder or Local USB Sync)
                     </h3>
                   </div>
                   <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                    Reads both <strong className="text-[var(--text-ink)]">My Clippings.txt</strong> and newer <strong className="text-[var(--text-ink)]">KFX annotations</strong> directly from your plugged-in Kindle Paperwhite, updates <code className="font-mono-tabular text-[11px]">data/user_state.json</code>, and refreshes Ex Libris immediately.
+                    On the web (Chrome/Edge), click <strong className="text-[var(--text-ink)]">Pick Kindle Folder</strong> to read <code className="font-mono-tabular text-[11px]">documents/My Clippings.txt</code> directly in your browser. On localhost, <strong className="text-[var(--text-ink)]">Sync Kindle (USB)</strong> also reads KFX annotations.
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleSyncConnectedKindle}
-                  disabled={isSyncingKindle}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[var(--accent-gold)] hover:opacity-90 disabled:opacity-50 text-black text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap min-h-[38px] shrink-0"
-                >
-                  {isSyncingKindle ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Syncing Kindle...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Usb className="w-3.5 h-3.5" />
-                      <span>Sync Kindle (USB)</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex flex-wrap sm:flex-col gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handlePickKindleFolder}
+                    disabled={isSyncingKindle}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[var(--accent-gold)] hover:opacity-90 disabled:opacity-50 text-black text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap min-h-[38px]"
+                  >
+                    <FolderOpen className="w-3.5 h-3.5" />
+                    <span>Pick Kindle Folder</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSyncConnectedKindle}
+                    disabled={isSyncingKindle}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[var(--bg-surface)] border border-[var(--border-ledger)] hover:border-[var(--accent-gold)] disabled:opacity-50 text-[var(--text-ink)] text-xs font-semibold transition-all shadow-2xs cursor-pointer whitespace-nowrap min-h-[36px]"
+                  >
+                    {isSyncingKindle ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Syncing Kindle...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Usb className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+                        <span>Sync Kindle (USB)</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </section>
 
               {/* SECTION 2: Drag & Drop Zone for Files */}
